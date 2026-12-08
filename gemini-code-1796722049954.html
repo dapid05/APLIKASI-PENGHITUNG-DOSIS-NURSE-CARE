@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NURSE CARE - Aplikasi Penghitung Dosis Terapi Injeksi (mg/jam, mcg/kgBB/menit, UI/jam) berbasis web statis." />
+  <meta name="theme-color" content="#0f766e" />
+  <title>NURSE CARE | Aplikasi Penghitung Dosis</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-teal-soft: #f0fdfa;
+      --bg-amber-soft: #fffbeb;
+      --bg-red-soft: #fef2f2;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-light: #ccfbf1;
+      --accent: #0284c7;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --warning: #b45309;
+      --success: #047857;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #ffffff;
+      padding: 18px 16px 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .app-subtitle {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #ccfbf1;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.26);
+      color: #f0fdfa;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      flex-shrink: 0;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Summary Stats Card */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .stats-grid {
+        grid-template-columns: 1.2fr 1fr;
+        align-items: center;
+      }
+    }
+
+    .stat-primary {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stat-number-box {
+      min-width: 64px;
+      height: 64px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: var(--bg-teal-soft);
+      border: 1px solid var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0 0 2px;
+    }
+
+    .stat-desc {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .stat-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .unit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-start;
+    }
+
+    @media (min-width: 560px) {
+      .unit-pills {
+        justify-content: flex-end;
+      }
+    }
+
+    .mini-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Notice Banner */
+    .clinical-notice {
+      background: var(--bg-amber-soft);
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: #78350f;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .clinical-notice svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--warning);
+    }
+
+    /* Unit Selector Tabs */
+    .unit-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--bg-subtle);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .unit-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 44px;
+      text-align: center;
+    }
+
+    .unit-btn:hover {
+      color: var(--primary);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .unit-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-group.full-width {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .req-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--danger);
+      background: var(--bg-red-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .opt-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .form-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-input.has-unit {
+      padding-right: 112px;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+
+    .form-input.is-invalid {
+      border-color: var(--danger);
+      background: #fffafa;
+    }
+
+    .form-input.is-invalid:focus {
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    }
+
+    .unit-addon {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--bg-teal-soft);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .error-msg {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--danger);
+      min-height: 16px;
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 480px) {
+      .btn-row {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-sm);
+      min-height: 48px;
+      padding: 12px 16px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--bg-red-soft);
+      border-color: var(--danger);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    /* Result Card */
+    .result-card {
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+      border: 1.5px solid #99f6e4;
+    }
+
+    .result-card.hidden {
+      display: none;
+    }
+
+    .result-hero {
+      background: #ffffff;
+      border: 1px solid #ccfbf1;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .result-therapy-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 4px;
+    }
+
+    .result-rate-value {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .result-rate-unit {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .result-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .result-metrics {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .metric-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .metric-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .metric-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula-steps-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 13px;
+    }
+
+    .formula-steps-title {
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0 0 8px;
+      font-size: 13px;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Formula Reference Section */
+    .formula-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .formula-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--bg-subtle);
+    }
+
+    .formula-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .formula-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .formula-eq {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      color: var(--text-main);
+      margin: 8px 0;
+      overflow-x: auto;
+    }
+
+    .formula-example {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* History Section */
+    .history-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .history-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+
+    .history-item:hover {
+      border-color: #94a3b8;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .history-therapy {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .history-time {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .history-rate-badge {
+      background: var(--bg-teal-soft);
+      border: 1px solid var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 14.5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .history-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    /* Footer */
+    .app-footer {
+      max-width: 780px;
+      margin: 4px auto 28px;
+      padding: 0 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Modal Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 400px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 1100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M2 12h20" />
+              <rect x="4" y="4" width="16" height="16" rx="4" stroke-opacity="0.45" />
+            </svg>
+          </div>
+          <div>
+            <span class="app-label">APLIKASI PENGHITUNG DOSIS</span>
+            <h1 class="app-title">NURSE CARE</h1>
+          </div>
+        </div>
+        <div class="sync-badge" title="Data disimpan hanya di browser perangkat ini">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span>Lokal • Tidak Tersinkron Antarperangkat</span>
+        </div>
+      </div>
+      <p class="app-subtitle">Kalkulator Dosis Terapi Injeksi &amp; Syringe Pump (mg/jam, mcg/kgBB/menit, UI/jam)</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Kartu Jumlah Catatan -->
+    <section class="card" aria-labelledby="stats-heading">
+      <h2 id="stats-heading" class="stat-label">Ringkasan Penyimpanan Lokal</h2>
+      <div class="stats-grid">
+        <div class="stat-primary">
+          <div class="stat-number-box" id="total-records-count">0</div>
+          <div>
+            <p class="stat-desc">Kartu Jumlah Catatan Tersimpan</p>
+            <p class="stat-sub">Tersimpan otomatis di browser perangkat ini (localStorage)</p>
+          </div>
+        </div>
+        <div class="unit-pills" aria-label="Rincian catatan per satuan">
+          <span class="mini-pill" id="count-mg">mg/jam: 0</span>
+          <span class="mini-pill" id="count-mcg">mcg/kgBB/menit: 0</span>
+          <span class="mini-pill" id="count-ui">UI/jam: 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catatan Keamanan Klinis -->
+    <div class="clinical-notice" role="note">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <div>
+        <strong>Alat Bantu Perhitungan Klinis:</strong> Aplikasi ini tidak membuat diagnosis medis dan tidak mengumpulkan identitas pasien. Selalu verifikasi ulang hasil perhitungan dengan instruksi dokter dan standar prosedur operasional (SPO) rumah sakit sebelum pemberian terapi.
+      </div>
+    </div>
+
+    <!-- Formulir Perhitungan Dosis -->
+    <section class="card" aria-labelledby="form-heading">
+      <div class="card-header">
+        <h2 id="form-heading" class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="10" x2="16" y2="10"></line>
+            <line x1="8" y1="14" x2="12" y2="14"></line>
+          </svg>
+          <span>Formulir Perhitungan Terapi Injeksi</span>
+        </h2>
+      </div>
+
+      <!-- Pemilih Rumus / Satuan Dosis -->
+      <div class="unit-selector" role="tablist" aria-label="Pilih Satuan Rumus Dosis">
+        <button type="button" class="unit-btn active" data-unit="mg_jam" role="tab" aria-selected="true">mg/jam</button>
+        <button type="button" class="unit-btn" data-unit="mcg_kg_menit" role="tab" aria-selected="false">mcg/kgBB/menit</button>
+        <button type="button" class="unit-btn" data-unit="ui_jam" role="tab" aria-selected="false">UI/jam</button>
+      </div>
+
+      <form id="dosage-form" novalidate>
+        <div class="form-grid">
+          <!-- Daftar Terapi -->
+          <div class="form-group full-width">
+            <label class="form-label" for="therapy-name">
+              <span>Daftar Terapi (Nama Obat Injeksi)</span>
+              <span class="req-tag">Wajib</span>
+            </label>
+            <input
+              type="text"
+              id="therapy-name"
+              name="therapyName"
+              class="form-input"
+              list="therapy-suggestions"
+              placeholder="Contoh: Norepinephrine, Dobutamine, Heparin, Nicardipine"
+              autocomplete="off"
+              required
+            />
+            <datalist id="therapy-suggestions">
+              <option value="Norepinephrine"></option>
+              <option value="Dobutamine"></option>
+              <option value="Dopamine"></option>
+              <option value="Nicardipine"></option>
+              <option value="Nitroglycerin"></option>
+              <option value="Heparin"></option>
+              <option value="Insulin Reguler"></option>
+              <option value="Midazolam"></option>
+              <option value="Fentanyl"></option>
+              <option value="Morphine"></option>
+            </datalist>
+            <div class="quick-chips" aria-label="Pilihan cepat daftar terapi">
+              <button type="button" class="chip-btn" data-fill-therapy="Nicardipine" data-fill-unit="mg_jam">Nicardipine</button>
+              <button type="button" class="chip-btn" data-fill-therapy="Norepinephrine" data-fill-unit="mcg_kg_menit">Norepinephrine</button>
+              <button type="button" class="chip-btn" data-fill-therapy="Dobutamine" data-fill-unit="mcg_kg_menit">Dobutamine</button>
+              <button type="button" class="chip-btn" data-fill-therapy="Heparin" data-fill-unit="ui_jam">Heparin</button>
+              <button type="button" class="chip-btn" data-fill-therapy="Insulin Reguler" data-fill-unit="ui_jam">Insulin Reguler</button>
+            </div>
+            <div class="error-msg" id="err-therapy-name" aria-live="polite"></div>
+          </div>
+
+          <!-- Dosis Obat (Sediaan) -->
+          <div class="form-group">
+            <label class="form-label" for="drug-dose">
+              <span>Dosis Obat (Sediaan)</span>
+              <span class="req-tag">Wajib</span>
+            </label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="drug-dose"
+                name="drugDose"
+                class="form-input has-unit"
+                placeholder="Contoh: 10"
+                required
+              />
+              <span class="unit-addon" id="addon-drug-dose">mg</span>
+            </div>
+            <span class="field-hint" id="hint-drug-dose">Total kandungan obat dalam ampul/vial (mg)</span>
+            <div class="error-msg" id="err-drug-dose" aria-live="polite"></div>
+          </div>
+
+          <!-- Jumlah Pengencer Obat -->
+          <div class="form-group">
+            <label class="form-label" for="diluent-volume">
+              <span>Jumlah Pengencer Obat</span>
+              <span class="req-tag">Wajib</span>
+            </label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="diluent-volume"
+                name="diluentVolume"
+                class="form-input has-unit"
+                placeholder="Contoh: 50"
+                required
+              />
+              <span class="unit-addon">mL (cc)</span>
+            </div>
+            <div class="quick-chips">
+              <button type="button" class="chip-btn" data-target="diluent-volume" data-val="20">20 mL</button>
+              <button type="button" class="chip-btn" data-target="diluent-volume" data-val="50">50 mL</button>
+              <button type="button" class="chip-btn" data-target="diluent-volume" data-val="100">100 mL</button>
+              <button type="button" class="chip-btn" data-target="diluent-volume" data-val="500">500 mL</button>
+            </div>
+            <div class="error-msg" id="err-diluent-volume" aria-live="polite"></div>
+          </div>
+
+          <!-- Dosis yang Dibutuhkan -->
+          <div class="form-group">
+            <label class="form-label" for="required-dose">
+              <span>Dosis yang Dibutuhkan</span>
+              <span class="req-tag">Wajib</span>
+            </label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="required-dose"
+                name="requiredDose"
+                class="form-input has-unit"
+                placeholder="Contoh: 5"
+                required
+              />
+              <span class="unit-addon" id="addon-required-dose">mg/jam</span>
+            </div>
+            <span class="field-hint">Dosis instruksi pemberian sesuai satuan aktif</span>
+            <div class="error-msg" id="err-required-dose" aria-live="polite"></div>
+          </div>
+
+          <!-- Lama Habis -->
+          <div class="form-group">
+            <label class="form-label" for="duration-hours">
+              <span>Lama Habis (Target Durasi)</span>
+              <span class="req-tag">Wajib</span>
+            </label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="duration-hours"
+                name="durationHours"
+                class="form-input has-unit"
+                placeholder="Contoh: 24"
+                required
+              />
+              <span class="unit-addon">jam</span>
+            </div>
+            <div class="quick-chips">
+              <button type="button" class="chip-btn" data-target="duration-hours" data-val="6">6 jam</button>
+              <button type="button" class="chip-btn" data-target="duration-hours" data-val="12">12 jam</button>
+              <button type="button" class="chip-btn" data-target="duration-hours" data-val="24">24 jam</button>
+            </div>
+            <div class="error-msg" id="err-duration-hours" aria-live="polite"></div>
+          </div>
+
+          <!-- BB Pasien -->
+          <div class="form-group full-width" id="weight-group">
+            <label class="form-label" for="patient-weight">
+              <span>BB Pasien (Berat Badan)</span>
+              <span class="opt-tag" id="weight-req-badge">Opsional (Wajib untuk mcg/kgBB/menit)</span>
+            </label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="patient-weight"
+                name="patientWeight"
+                class="form-input has-unit"
+                placeholder="Contoh: 60"
+              />
+              <span class="unit-addon">kg</span>
+            </div>
+            <span class="field-hint" id="hint-weight">Digunakan langsung pada perhitungan mcg/kgBB/menit; harus angka positif jika diisi</span>
+            <div class="error-msg" id="err-patient-weight" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Hitung &amp; Simpan Riwayat</span>
+          </button>
+          <button type="button" id="btn-reset-form" class="btn btn-secondary">Reset Formulir</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Kartu Hasil Perhitungan -->
+    <section id="result-section" class="card result-card hidden" aria-live="polite">
+      <div class="card-header">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <span>Hasil Perhitungan Dosis</span>
+        </h2>
+      </div>
+
+      <div class="result-hero">
+        <p class="result-therapy-name" id="res-therapy">-</p>
+        <div>
+          <span class="result-rate-value" id="res-rate">0</span>
+          <span class="result-rate-unit"> mL/jam (cc/jam)</span>
+        </div>
+      </div>
+
+      <div class="result-metrics">
+        <div class="metric-box">
+          <div class="metric-title">Konsentrasi</div>
+          <div class="metric-val" id="res-concentration">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title">Estimasi Habis Aktual</div>
+          <div class="metric-val" id="res-actual-duration">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title">Kecepatan Target Durasi</div>
+          <div class="metric-val" id="res-target-rate">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title">Tetes Mikro / Makro</div>
+          <div class="metric-val" id="res-drops">-</div>
+        </div>
+      </div>
+
+      <div class="formula-steps-box">
+        <p class="formula-steps-title">Rincian Langkah Rumus Perhitungan:</p>
+        <ol class="steps-list" id="res-steps-list"></ol>
+      </div>
+    </section>
+
+    <!-- Panduan Rumus & Contoh Perhitungan -->
+    <section class="card" aria-labelledby="formulas-heading">
+      <div class="card-header">
+        <h2 id="formulas-heading" class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>Rumus Perhitungan Dosis &amp; Contoh Klinis</span>
+        </h2>
+      </div>
+
+      <div class="formula-cards">
+        <!-- Rumus 1: mg/jam -->
+        <article class="formula-item">
+          <div class="formula-item-header">
+            <span class="formula-badge">1. Rumus mg/jam</span>
+            <button type="button" class="chip-btn" data-example="mg_jam">Uji Contoh ke Formulir</button>
+          </div>
+          <div class="formula-eq">
+            Konsentrasi (mg/mL) = Dosis Obat (mg) ÷ Jumlah Pengencer (mL)<br />
+            Kecepatan (mL/jam) = Dosis Dibutuhkan (mg/jam) ÷ Konsentrasi (mg/mL)
+          </div>
+          <p class="formula-example">
+            <strong>Contoh (Nicardipine):</strong> Sediaan <strong>10 mg</strong> diencerkan dalam <strong>50 mL</strong> (konsentrasi = 0,2 mg/mL). Dosis dibutuhkan <strong>5 mg/jam</strong> → 5 ÷ 0,2 = <strong>25 mL/jam</strong> (habis dalam 2 jam).
+          </p>
+        </article>
+
+        <!-- Rumus 2: mcg/kgBB/menit -->
+        <article class="formula-item">
+          <div class="formula-item-header">
+            <span class="formula-badge">2. Rumus mcg/kgBB/menit</span>
+            <button type="button" class="chip-btn" data-example="mcg_kg_menit">Uji Contoh ke Formulir</button>
+          </div>
+          <div class="formula-eq">
+            Konsentrasi (mcg/mL) = [Dosis Obat (mg) × 1.000] ÷ Jumlah Pengencer (mL)<br />
+            Kecepatan (mL/jam) = [Dosis (mcg/kgBB/menit) × BB (kg) × 60] ÷ Konsentrasi (mcg/mL)
+          </div>
+          <p class="formula-example">
+            <strong>Contoh (Dobutamine):</strong> Sediaan <strong>250 mg</strong> dalam <strong>50 mL</strong> (konsentrasi = 5.000 mcg/mL). BB Pasien <strong>60 kg</strong>, dosis <strong>5 mcg/kgBB/menit</strong> → (5 × 60 × 60) ÷ 5.000 = <strong>3,6 mL/jam</strong> (habis dalam 13,89 jam).
+          </p>
+        </article>
+
+        <!-- Rumus 3: UI/jam -->
+        <article class="formula-item">
+          <div class="formula-item-header">
+            <span class="formula-badge">3. Rumus UI/jam</span>
+            <button type="button" class="chip-btn" data-example="ui_jam">Uji Contoh ke Formulir</button>
+          </div>
+          <div class="formula-eq">
+            Konsentrasi (UI/mL) = Dosis Obat (UI) ÷ Jumlah Pengencer (mL)<br />
+            Kecepatan (mL/jam) = Dosis Dibutuhkan (UI/jam) ÷ Konsentrasi (UI/mL)
+          </div>
+          <p class="formula-example">
+            <strong>Contoh (Heparin):</strong> Sediaan <strong>25.000 UI</strong> diencerkan dalam <strong>50 mL</strong> (konsentrasi = 500 UI/mL). Dosis dibutuhkan <strong>1.000 UI/jam</strong> → 1.000 ÷ 500 = <strong>2 mL/jam</strong> (habis dalam 25 jam).
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Riwayat Perhitungan -->
+    <section class="card" aria-labelledby="history-heading">
+      <div class="card-header">
+        <h2 id="history-heading" class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Riwayat Perhitungan Dosis</span>
+        </h2>
+        <button type="button" id="btn-clear-all" class="btn btn-danger-outline">Hapus Semua Data</button>
+      </div>
+
+      <div class="history-toolbar">
+        <div class="filter-pills" role="group" aria-label="Filter riwayat berdasarkan satuan">
+          <button type="button" class="filter-btn active" data-filter="all">Semua</button>
+          <button type="button" class="filter-btn" data-filter="mg_jam">mg/jam</button>
+          <button type="button" class="filter-btn" data-filter="mcg_kg_menit">mcg/kgBB/menit</button>
+          <button type="button" class="filter-btn" data-filter="ui_jam">UI/jam</button>
+        </div>
+      </div>
+
+      <div id="history-container" class="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p><strong>NURSE CARE — Aplikasi Penghitung Dosis</strong> • Penyimpanan Lokal (<code>localStorage</code>): Data hanya tersimpan pada perangkat &amp; browser ini dan tidak tersinkron antarperangkat.</p>
+  </footer>
+
+  <!-- Modal Konfirmasi Hapus -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+    <div class="modal-card">
+      <h3 id="modal-title" class="modal-title">Konfirmasi Hapus Data</h3>
+      <p id="modal-desc" class="modal-body">Apakah Anda yakin ingin menghapus catatan perhitungan ini?</p>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn btn-secondary">Batal</button>
+        <button type="button" id="modal-confirm" class="btn btn-danger">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "nurse_care_dosage_history_v1";
+      var activeUnit = "mg_jam";
+      var activeFilter = "all";
+      var pendingDeleteAction = null;
+
+      // Referensi Elemen DOM
+      var form = document.getElementById("dosage-form");
+      var unitButtons = document.querySelectorAll(".unit-btn");
+      var filterButtons = document.querySelectorAll(".filter-btn");
+
+      var therapyInput = document.getElementById("therapy-name");
+      var drugDoseInput = document.getElementById("drug-dose");
+      var diluentInput = document.getElementById("diluent-volume");
+      var requiredDoseInput = document.getElementById("required-dose");
+      var durationInput = document.getElementById("duration-hours");
+      var weightInput = document.getElementById("patient-weight");
+
+      var addonDrugDose = document.getElementById("addon-drug-dose");
+      var hintDrugDose = document.getElementById("hint-drug-dose");
+      var addonRequiredDose = document.getElementById("addon-required-dose");
+      var weightReqBadge = document.getElementById("weight-req-badge");
+
+      var resultSection = document.getElementById("result-section");
+      var resTherapy = document.getElementById("res-therapy");
+      var resRate = document.getElementById("res-rate");
+      var resConcentration = document.getElementById("res-concentration");
+      var resActualDuration = document.getElementById("res-actual-duration");
+      var resTargetRate = document.getElementById("res-target-rate");
+      var resDrops = document.getElementById("res-drops");
+      var resStepsList = document.getElementById("res-steps-list");
+
+      var totalRecordsCount = document.getElementById("total-records-count");
+      var countMg = document.getElementById("count-mg");
+      var countMcg = document.getElementById("count-mcg");
+      var countUi = document.getElementById("count-ui");
+      var historyContainer = document.getElementById("history-container");
+
+      var btnResetForm = document.getElementById("btn-reset-form");
+      var btnClearAll = document.getElementById("btn-clear-all");
+
+      var confirmModal = document.getElementById("confirm-modal");
+      var modalTitle = document.getElementById("modal-title");
+      var modalDesc = document.getElementById("modal-desc");
+      var modalCancel = document.getElementById("modal-cancel");
+      var modalConfirm = document.getElementById("modal-confirm");
+      var toastEl = document.getElementById("toast");
+
+      // Helper Format Angka Indonesia
+      function formatNum(value, maxDecimals) {
+        var decimals = typeof maxDecimals === "number" ? maxDecimals : 2;
+        if (!Number.isFinite(value)) return "0";
+        return new Intl.NumberFormat("id-ID", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: decimals
+        }).format(value);
+      }
+
+      function formatDuration(hours) {
+        if (!Number.isFinite(hours) || hours <= 0) return "-";
+        var totalMinutes = Math.round(hours * 60);
+        var h = Math.floor(totalMinutes / 60);
+        var m = totalMinutes % 60;
+        return formatNum(hours, 2) + " jam (" + h + "j " + m + "m)";
+      }
+
+      function getUnitLabel(unitKey) {
+        if (unitKey === "mcg_kg_menit") return "mcg/kgBB/menit";
+        if (unitKey === "ui_jam") return "UI/jam";
+        return "mg/jam";
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        window.clearTimeout(showToast._timer);
+        showToast._timer = window.setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2600);
+      }
+
+      // Penyimpanan Lokal (localStorage)
+      function loadRecords() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveRecords(records) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+          return true;
+        } catch (err) {
+          showToast("Gagal menyimpan ke penyimpanan lokal browser.");
+          return false;
+        }
+      }
+
+      // Pembaruan Mode Satuan Form
+      function setActiveUnit(unitKey) {
+        activeUnit = unitKey;
+        unitButtons.forEach(function (btn) {
+          var isSelected = btn.getAttribute("data-unit") === unitKey;
+          btn.classList.toggle("active", isSelected);
+          btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+        });
+
+        if (unitKey === "mg_jam") {
+          addonDrugDose.textContent = "mg";
+          hintDrugDose.textContent = "Total kandungan obat dalam ampul/vial (mg)";
+          addonRequiredDose.textContent = "mg/jam";
+          weightReqBadge.textContent = "Opsional (Wajib untuk mcg/kgBB/menit)";
+          weightReqBadge.className = "opt-tag";
+          weightInput.removeAttribute("required");
+        } else if (unitKey === "mcg_kg_menit") {
+          addonDrugDose.textContent = "mg";
+          hintDrugDose.textContent = "Dosis sediaan dalam mg (otomatis dikonversi × 1.000 ke mcg)";
+          addonRequiredDose.textContent = "mcg/kgBB/mnt";
+          weightReqBadge.textContent = "Wajib untuk mcg/kgBB/menit";
+          weightReqBadge.className = "req-tag";
+          weightInput.setAttribute("required", "required");
+        } else if (unitKey === "ui_jam") {
+          addonDrugDose.textContent = "UI";
+          hintDrugDose.textContent = "Total kandungan obat dalam Unit Internasional (UI)";
+          addonRequiredDose.textContent = "UI/jam";
+          weightReqBadge.textContent = "Opsional (Wajib untuk mcg/kgBB/menit)";
+          weightReqBadge.className = "opt-tag";
+          weightInput.removeAttribute("required");
+        }
+
+        clearAllErrors();
+      }
+
+      // Validasi Input
+      function setFieldError(inputEl, errorElId, message) {
+        var errEl = document.getElementById(errorElId);
+        if (message) {
+          inputEl.classList.add("is-invalid");
+          errEl.textContent = message;
+          return false;
+        }
+        inputEl.classList.remove("is-invalid");
+        errEl.textContent = "";
+        return true;
+      }
+
+      function clearAllErrors() {
+        setFieldError(therapyInput, "err-therapy-name", "");
+        setFieldError(drugDoseInput, "err-drug-dose", "");
+        setFieldError(diluentInput, "err-diluent-volume", "");
+        setFieldError(requiredDoseInput, "err-required-dose", "");
+        setFieldError(durationInput, "err-duration-hours", "");
+        setFieldError(weightInput, "err-patient-weight", "");
+      }
+
+      function parsePositiveNumber(rawStr) {
+        var trimmed = String(rawStr || "").trim().replace(",", ".");
+        if (!trimmed) {
+          return { valid: false, reason: "empty", value: null };
+        }
+        if (!/^[+-]?\d+(\.\d+)?$/.test(trimmed)) {
+          return { valid: false, reason: "nan", value: null };
+        }
+        var num = Number(trimmed);
+        if (!Number.isFinite(num) || num <= 0) {
+          return { valid: false, reason: "non_positive", value: null };
+        }
+        return { valid: true, reason: null, value: num };
+      }
+
+      function validateForm() {
+        var isValid = true;
+
+        // 1. Daftar Terapi (Wajib)
+        var therapyVal = therapyInput.value.trim();
+        if (!therapyVal) {
+          isValid = setFieldError(therapyInput, "err-therapy-name", "Daftar terapi wajib diisi.") && isValid;
+        } else {
+          setFieldError(therapyInput, "err-therapy-name", "");
+        }
+
+        // 2. Dosis Obat (Wajib & Positif)
+        var drugParsed = parsePositiveNumber(drugDoseInput.value);
+        if (!drugParsed.valid) {
+          var drugMsg = drugParsed.reason === "empty"
+            ? "Dosis obat wajib diisi."
+            : "Dosis obat harus berupa angka positif lebih dari 0.";
+          isValid = setFieldError(drugDoseInput, "err-drug-dose", drugMsg) && isValid;
+        } else {
+          setFieldError(drugDoseInput, "err-drug-dose", "");
+        }
+
+        // 3. Jumlah Pengencer Obat (Wajib & Positif)
+        var diluentParsed = parsePositiveNumber(diluentInput.value);
+        if (!diluentParsed.valid) {
+          var dilMsg = diluentParsed.reason === "empty"
+            ? "Jumlah pengencer obat wajib diisi."
+            : "Jumlah pengencer harus berupa angka positif lebih dari 0.";
+          isValid = setFieldError(diluentInput, "err-diluent-volume", dilMsg) && isValid;
+        } else {
+          setFieldError(diluentInput, "err-diluent-volume", "");
+        }
+
+        // 4. Dosis yang Dibutuhkan (Wajib & Positif)
+        var reqParsed = parsePositiveNumber(requiredDoseInput.value);
+        if (!reqParsed.valid) {
+          var reqMsg = reqParsed.reason === "empty"
+            ? "Dosis yang dibutuhkan wajib diisi."
+            : "Dosis yang dibutuhkan harus berupa angka positif lebih dari 0.";
+          isValid = setFieldError(requiredDoseInput, "err-required-dose", reqMsg) && isValid;
+        } else {
+          setFieldError(requiredDoseInput, "err-required-dose", "");
+        }
+
+        // 5. Lama Habis (Wajib & Positif)
+        var durParsed = parsePositiveNumber(durationInput.value);
+        if (!durParsed.valid) {
+          var durMsg = durParsed.reason === "empty"
+            ? "Lama habis wajib diisi."
+            : "Lama habis harus berupa angka positif lebih dari 0.";
+          isValid = setFieldError(durationInput, "err-duration-hours", durMsg) && isValid;
+        } else {
+          setFieldError(durationInput, "err-duration-hours", "");
+        }
+
+        // 6. BB Pasien (Wajib untuk mcg/kgBB/menit; Opsional namun harus positif jika diisi untuk unit lain)
+        var weightRaw = weightInput.value.trim();
+        var weightVal = null;
+        if (activeUnit === "mcg_kg_menit") {
+          var wParsedReq = parsePositiveNumber(weightRaw);
+          if (!wParsedReq.valid) {
+            var wMsg = wParsedReq.reason === "empty"
+              ? "BB Pasien wajib diisi untuk perhitungan mcg/kgBB/menit."
+              : "BB Pasien harus berupa angka positif lebih dari 0.";
+            isValid = setFieldError(weightInput, "err-patient-weight", wMsg) && isValid;
+          } else {
+            weightVal = wParsedReq.value;
+            setFieldError(weightInput, "err-patient-weight", "");
+          }
+        } else if (weightRaw !== "") {
+          var wParsedOpt = parsePositiveNumber(weightRaw);
+          if (!wParsedOpt.valid) {
+            isValid = setFieldError(weightInput, "err-patient-weight", "BB Pasien harus berupa angka positif lebih dari 0.") && isValid;
+          } else {
+            weightVal = wParsedOpt.value;
+            setFieldError(weightInput, "err-patient-weight", "");
+          }
+        } else {
+          setFieldError(weightInput, "err-patient-weight", "");
+        }
+
+        if (!isValid) return null;
+
+        return {
+          therapyName: therapyVal,
+          unit: activeUnit,
+          drugDose: drugParsed.value,
+          diluentVolume: diluentParsed.value,
+          requiredDose: reqParsed.value,
+          targetDurationHours: durParsed.value,
+          patientWeight: weightVal
+        };
+      }
+
+      // Kalkulasi Inti Dosis Terapi Injeksi
+      function calculateDosage(input) {
+        var concentration = 0;
+        var concentrationUnit = "";
+        var rateMlPerHour = 0;
+        var steps = [];
+
+        if (input.unit === "mg_jam") {
+          concentration = input.drugDose / input.diluentVolume;
+          concentrationUnit = "mg/mL";
+          rateMlPerHour = input.requiredDose / concentration;
+
+          steps.push(
+            "Konsentrasi = " + formatNum(input.drugDose, 3) + " mg ÷ " +
+            formatNum(input.diluentVolume, 2) + " mL = " + formatNum(concentration, 4) + " mg/mL"
+          );
+          steps.push(
+            "Kecepatan Infus = " + formatNum(input.requiredDose, 3) + " mg/jam ÷ " +
+            formatNum(concentration, 4) + " mg/mL = " + formatNum(rateMlPerHour, 2) + " mL/jam"
+          );
+        } else if (input.unit === "mcg_kg_menit") {
+          var totalMcg = input.drugDose * 1000;
+          concentration = totalMcg / input.diluentVolume;
+          concentrationUnit = "mcg/mL";
+          var hourlyNeedMcg = input.requiredDose * input.patientWeight * 60;
+          rateMlPerHour = hourlyNeedMcg / concentration;
+
+          steps.push(
+            "Konversi Sediaan = " + formatNum(input.drugDose, 3) + " mg × 1.000 = " +
+            formatNum(totalMcg, 2) + " mcg"
+          );
+          steps.push(
+            "Konsentrasi = " + formatNum(totalMcg, 2) + " mcg ÷ " +
+            formatNum(input.diluentVolume, 2) + " mL = " + formatNum(concentration, 2) + " mcg/mL"
+          );
+          steps.push(
+            "Kebutuhan per Jam = " + formatNum(input.requiredDose, 3) + " mcg × " +
+            formatNum(input.patientWeight, 2) + " kg × 60 menit = " + formatNum(hourlyNeedMcg, 2) + " mcg/jam"
+          );
+          steps.push(
+            "Kecepatan Infus = " + formatNum(hourlyNeedMcg, 2) + " mcg/jam ÷ " +
+            formatNum(concentration, 2) + " mcg/mL = " + formatNum(rateMlPerHour, 2) + " mL/jam"
+          );
+        } else if (input.unit === "ui_jam") {
+          concentration = input.drugDose / input.diluentVolume;
+          concentrationUnit = "UI/mL";
+          rateMlPerHour = input.requiredDose / concentration;
+
+          steps.push(
+            "Konsentrasi = " + formatNum(input.drugDose, 3) + " UI ÷ " +
+            formatNum(input.diluentVolume, 2) + " mL = " + formatNum(concentration, 4) + " UI/mL"
+          );
+          steps.push(
+            "Kecepatan Infus = " + formatNum(input.requiredDose, 3) + " UI/jam ÷ " +
+            formatNum(concentration, 4) + " UI/mL = " + formatNum(rateMlPerHour, 2) + " mL/jam"
+          );
+        }
+
+        var actualDurationHours = input.diluentVolume / rateMlPerHour;
+        var targetDurationRate = input.diluentVolume / input.targetDurationHours;
+        var microDropsPerMin = (rateMlPerHour * 60) / 60; // 1 mL/jam = 1 tetes mikro/menit
+        var macroDropsPerMin = (rateMlPerHour * 20) / 60;
+
+        steps.push(
+          "Estimasi Lama Habis Aktual = " + formatNum(input.diluentVolume, 2) + " mL ÷ " +
+          formatNum(rateMlPerHour, 2) + " mL/jam = " + formatDuration(actualDurationHours)
+        );
+        steps.push(
+          "Perbandingan Target Lama Habis (" + formatNum(input.targetDurationHours, 2) + " jam) = " +
+          formatNum(targetDurationRate, 2) + " mL/jam"
+        );
+
+        return {
+          concentration: concentration,
+          concentrationUnit: concentrationUnit,
+          rateMlPerHour: rateMlPerHour,
+          actualDurationHours: actualDurationHours,
+          targetDurationRate: targetDurationRate,
+          microDropsPerMin: microDropsPerMin,
+          macroDropsPerMin: macroDropsPerMin,
+          steps: steps
+        };
+      }
+
+      // Render Hasil Perhitungan ke DOM (menggunakan textContent murni)
+      function renderResultCard(input, result) {
+        resTherapy.textContent = input.therapyName + " (" + getUnitLabel(input.unit) + ")";
+        resRate.textContent = formatNum(result.rateMlPerHour, 2);
+        resConcentration.textContent = formatNum(result.concentration, 3) + " " + result.concentrationUnit;
+        resActualDuration.textContent = formatDuration(result.actualDurationHours);
+        resTargetRate.textContent = formatNum(result.targetDurationRate, 2) + " mL/jam (" + formatNum(input.targetDurationHours, 1) + "j)";
+        resDrops.textContent = formatNum(result.microDropsPerMin, 1) + " / " + formatNum(result.macroDropsPerMin, 1) + " gtt/mnt";
+
+        resStepsList.replaceChildren();
+        result.steps.forEach(function (stepText) {
+          var li = document.createElement("li");
+          li.textContent = stepText;
+          resStepsList.appendChild(li);
+        });
+
+        resultSection.classList.remove("hidden");
+      }
+
+      // Render Ringkasan & Riwayat dari localStorage (menggunakan textContent murni)
+      function renderHistoryAndStats() {
+        var records = loadRecords();
+
+        var mgTotal = 0;
+        var mcgTotal = 0;
+        var uiTotal = 0;
+
+        records.forEach(function (rec) {
+          if (rec.unit === "mg_jam") mgTotal++;
+          else if (rec.unit === "mcg_kg_menit") mcgTotal++;
+          else if (rec.unit === "ui_jam") uiTotal++;
+        });
+
+        totalRecordsCount.textContent = String(records.length);
+        countMg.textContent = "mg/jam: " + mgTotal;
+        countMcg.textContent = "mcg/kgBB/menit: " + mcgTotal;
+        countUi.textContent = "UI/jam: " + uiTotal;
+
+        var filtered = records.filter(function (rec) {
+          return activeFilter === "all" || rec.unit === activeFilter;
+        });
+
+        historyContainer.replaceChildren();
+
+        if (filtered.length === 0) {
+          var emptyDiv = document.createElement("div");
+          emptyDiv.className = "empty-state";
+          emptyDiv.textContent = records.length === 0
+            ? "Belum ada riwayat perhitungan tersimpan. Isi formulir di atas untuk mulai menghitung."
+            : "Tidak ada catatan riwayat pada kategori satuan yang dipilih.";
+          historyContainer.appendChild(emptyDiv);
+          return;
+        }
+
+        filtered.forEach(function (rec) {
+          var item = document.createElement("article");
+          item.className = "history-item";
+
+          var topRow = document.createElement("div");
+          topRow.className = "history-top";
+
+          var titleWrap = document.createElement("div");
+          var titleEl = document.createElement("h3");
+          titleEl.className = "history-therapy";
+          titleEl.textContent = rec.therapyName;
+
+          var timeEl = document.createElement("div");
+          timeEl.className = "history-time";
+          timeEl.textContent = rec.createdAt + " • Rumus " + getUnitLabel(rec.unit);
+
+          titleWrap.appendChild(titleEl);
+          titleWrap.appendChild(timeEl);
+
+          var rateBadge = document.createElement("div");
+          rateBadge.className = "history-rate-badge";
+          rateBadge.textContent = formatNum(rec.rateMlPerHour, 2) + " mL/jam";
+
+          topRow.appendChild(titleWrap);
+          topRow.appendChild(rateBadge);
+
+          var detailsRow = document.createElement("div");
+          detailsRow.className = "history-details";
+
+          var doseUnitStr = rec.unit === "ui_jam" ? "UI" : "mg";
+          var detailItems = [
+            "Sediaan: " + formatNum(rec.drugDose, 3) + " " + doseUnitStr,
+            "Pengencer: " + formatNum(rec.diluentVolume, 2) + " mL",
+            "Dosis Diminta: " + formatNum(rec.requiredDose, 3) + " " + getUnitLabel(rec.unit),
+            "Target Lama Habis: " + formatNum(rec.targetDurationHours, 2) + " jam",
+            "Estimasi Habis Aktual: " + formatNum(rec.actualDurationHours, 2) + " jam"
+          ];
+
+          if (typeof rec.patientWeight === "number" && rec.patientWeight > 0) {
+            detailItems.push("BB Pasien: " + formatNum(rec.patientWeight, 1) + " kg");
+          }
+
+          detailItems.forEach(function (text) {
+            var span = document.createElement("span");
+            span.textContent = text;
+            detailsRow.appendChild(span);
+          });
+
+          var actionsRow = document.createElement("div");
+          actionsRow.className = "history-actions";
+
+          var deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "btn btn-danger-outline";
+          deleteBtn.textContent = "Hapus Catatan";
+          deleteBtn.addEventListener("click", function () {
+            openConfirmModal(
+              "Hapus Catatan Terapi?",
+              "Catatan perhitungan untuk \"" + rec.therapyName + "\" (" + formatNum(rec.rateMlPerHour, 2) + " mL/jam) akan dihapus permanen dari browser ini.",
+              function () {
+                var current = loadRecords();
+                var updated = current.filter(function (entry) {
+                  return entry.id !== rec.id;
+                });
+                if (saveRecords(updated)) {
+                  renderHistoryAndStats();
+                  showToast("Catatan berhasil dihapus.");
+                }
+              }
+            );
+          });
+
+          actionsRow.appendChild(deleteBtn);
+
+          item.appendChild(topRow);
+          item.appendChild(detailsRow);
+          item.appendChild(actionsRow);
+
+          historyContainer.appendChild(item);
+        });
+      }
+
+      // Modal Konfirmasi Hapus
+      function openConfirmModal(title, description, onConfirm) {
+        modalTitle.textContent = title;
+        modalDesc.textContent = description;
+        pendingDeleteAction = onConfirm;
+        confirmModal.classList.remove("hidden");
+        modalCancel.focus();
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.add("hidden");
+        pendingDeleteAction = null;
+      }
+
+      modalCancel.addEventListener("click", closeConfirmModal);
+
+      modalConfirm.addEventListener("click", function () {
+        if (typeof pendingDeleteAction === "function") {
+          pendingDeleteAction();
+        }
+        closeConfirmModal();
+      });
+
+      confirmModal.addEventListener("click", function (e) {
+        if (e.target === confirmModal) {
+          closeConfirmModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !confirmModal.classList.contains("hidden")) {
+          closeConfirmModal();
+        }
+      });
+
+      // Event Listeners Formulir & Navigasi
+      unitButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setActiveUnit(btn.getAttribute("data-unit"));
+        });
+      });
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeFilter = btn.getAttribute("data-filter");
+          filterButtons.forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          renderHistoryAndStats();
+        });
+      });
+
+      // Quick chips pengisian nilai
+      document.querySelectorAll("[data-fill-therapy]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          var unit = chip.getAttribute("data-fill-unit");
+          if (unit) setActiveUnit(unit);
+          therapyInput.value = chip.getAttribute("data-fill-therapy");
+          setFieldError(therapyInput, "err-therapy-name", "");
+        });
+      });
+
+      document.querySelectorAll("[data-target]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          var targetId = chip.getAttribute("data-target");
+          var targetEl = document.getElementById(targetId);
+          if (targetEl) {
+            targetEl.value = chip.getAttribute("data-val");
+            targetEl.dispatchEvent(new Event("input"));
+          }
+        });
+      });
+
+      // Tombol Uji Contoh Rumus ke Formulir
+      document.querySelectorAll("[data-example]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var exType = btn.getAttribute("data-example");
+          setActiveUnit(exType);
+
+          if (exType === "mg_jam") {
+            therapyInput.value = "Nicardipine";
+            drugDoseInput.value = "10";
+            diluentInput.value = "50";
+            requiredDoseInput.value = "5";
+            durationInput.value = "2";
+            weightInput.value = "";
+          } else if (exType === "mcg_kg_menit") {
+            therapyInput.value = "Dobutamine";
+            drugDoseInput.value = "250";
+            diluentInput.value = "50";
+            requiredDoseInput.value = "5";
+            durationInput.value = "12";
+            weightInput.value = "60";
+          } else if (exType === "ui_jam") {
+            therapyInput.value = "Heparin";
+            drugDoseInput.value = "25000";
+            diluentInput.value = "50";
+            requiredDoseInput.value = "1000";
+            durationInput.value = "24";
+            weightInput.value = "";
+          }
+
+          clearAllErrors();
+          form.scrollIntoView({ behavior: "smooth", block: "start" });
+          showToast("Contoh rumus " + getUnitLabel(exType) + " dimuat ke formulir.");
+        });
+      });
+
+      // Submit Form
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var validated = validateForm();
+        if (!validated) {
+          showToast("Periksa kembali kolom yang bertanda merah.");
+          return;
+        }
+
+        var calc = calculateDosage(validated);
+        renderResultCard(validated, calc);
+
+        var nowStr = new Intl.DateTimeFormat("id-ID", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        }).format(new Date());
+
+        var record = {
+          id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
+          createdAt: nowStr,
+          therapyName: validated.therapyName,
+          unit: validated.unit,
+          drugDose: validated.drugDose,
+          diluentVolume: validated.diluentVolume,
+          requiredDose: validated.requiredDose,
+          targetDurationHours: validated.targetDurationHours,
+          patientWeight: validated.patientWeight,
+          concentration: calc.concentration,
+          concentrationUnit: calc.concentrationUnit,
+          rateMlPerHour: calc.rateMlPerHour,
+          actualDurationHours: calc.actualDurationHours
+        };
+
+        var records = loadRecords();
+        records.unshift(record);
+        if (saveRecords(records)) {
+          renderHistoryAndStats();
+          showToast("Hasil dihitung dan disimpan ke riwayat lokal.");
+        }
+
+        resultSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      // Reset Formulir
+      btnResetForm.addEventListener("click", function () {
+        form.reset();
+        clearAllErrors();
+        resultSection.classList.add("hidden");
+        setActiveUnit(activeUnit);
+        showToast("Formulir dibersihkan.");
+      });
+
+      // Hapus Semua Riwayat dengan Konfirmasi
+      btnClearAll.addEventListener("click", function () {
+        var records = loadRecords();
+        if (records.length === 0) {
+          showToast("Tidak ada riwayat data untuk dihapus.");
+          return;
+        }
+        openConfirmModal(
+          "Hapus Semua Riwayat?",
+          "Seluruh " + records.length + " catatan perhitungan yang tersimpan di browser ini akan dihapus secara permanen.",
+          function () {
+            if (saveRecords([])) {
+              renderHistoryAndStats();
+              showToast("Semua riwayat perhitungan telah dihapus.");
+            }
+          }
+        );
+      });
+
+      // Inisialisasi Awal
+      setActiveUnit("mg_jam");
+      renderHistoryAndStats();
+    })();
+  </script>
+</body>
+</html>
